@@ -142,6 +142,22 @@ $next->getLadder()->getNextPolicy();         // 'quarantine' or 'reject'
 $next->getLadder()->getReadyForNextPolicy(); // true while reports arrive and no sender fails DMARC
 ```
 
+## Lookalike monitoring
+
+The lookalike domains we found for one of your brand's own domains, highest risk
+first. Needs lookalike monitoring on your account. Free, no credits.
+
+```php
+$list = $es->lookalike->candidates('acme.com');
+$list->getStatus(); // 'scanning' · 'all_clear' · 'active'
+foreach ($list->getCandidates() as $candidate) {
+    echo $candidate->getDomain(), ' ', $candidate->getState(), ' ', $candidate->getRiskScore();
+}
+```
+
+An empty list while the status is `scanning` means the first check has not
+finished yet.
+
 ## Impersonation
 
 Score a sender's header fields against the people and organisations you protect.

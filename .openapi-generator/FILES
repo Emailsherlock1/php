@@ -4,6 +4,7 @@ src/Generated/Api/DomainReportsApi.php
 src/Generated/Api/DomainSetupApi.php
 src/Generated/Api/GuardApi.php
 src/Generated/Api/ImpersonationApi.php
+src/Generated/Api/LookalikeMonitoringApi.php
 src/Generated/Api/VerifyApi.php
 src/Generated/ApiException.php
 src/Generated/Configuration.php
@@ -45,7 +46,9 @@ src/Generated/Model/ListChecks200Response.php
 src/Generated/Model/ListDmarcReports200Response.php
 src/Generated/Model/ListDmarcSources200Response.php
 src/Generated/Model/ListDomainChanges200Response.php
+src/Generated/Model/ListLookalikeCandidates200Response.php
 src/Generated/Model/ListTlsRptReports200Response.php
+src/Generated/Model/LookalikeCandidateResource.php
 src/Generated/Model/ModelInterface.php
 src/Generated/Model/NextStepsResource.php
 src/Generated/Model/NextStepsResourceFindingsInner.php
