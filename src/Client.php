@@ -11,6 +11,7 @@ use Emailsherlock\Generated\Api\DomainReportsApi;
 use Emailsherlock\Generated\Api\DomainSetupApi;
 use Emailsherlock\Generated\Api\GuardApi;
 use Emailsherlock\Generated\Api\ImpersonationApi;
+use Emailsherlock\Generated\Api\LookalikeMonitoringApi;
 use Emailsherlock\Generated\Api\VerifyApi;
 use Emailsherlock\Generated\ApiException;
 use Emailsherlock\Generated\Configuration;
@@ -30,7 +31,7 @@ use GuzzleHttp\Client as GuzzleClient;
  */
 final class Client
 {
-    public const VERSION = '0.5.0';
+    public const VERSION = '0.6.0';
     private const DEFAULT_BASE_URL = 'https://api.emailsherlock.com';
 
     public readonly VerifyResource $verify;
@@ -40,6 +41,7 @@ final class Client
     public readonly TlsRptResource $tlsRpt;
     public readonly DomainsResource $domains;
     public readonly ImpersonationResource $impersonation;
+    public readonly LookalikeResource $lookalike;
 
     /**
      * Probe credits left, as the most recent response that carried the balance
@@ -130,6 +132,7 @@ final class Client
         $this->tlsRpt = new TlsRptResource($this, $reportsApi);
         $this->domains = new DomainsResource($this, $reportsApi);
         $this->impersonation = new ImpersonationResource($this, new ImpersonationApi($http, $config));
+        $this->lookalike = new LookalikeResource($this, new LookalikeMonitoringApi($http, $config));
     }
 
     /**

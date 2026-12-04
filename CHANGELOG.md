@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0
+
+### Added
+
+- `$client->lookalike->candidates($domain)`: the lookalike domains found for one of your brand's own domains, as the lookalike dashboard lists them (state, risk score, signals). Needs lookalike monitoring on your account. Free, no credits.
+
 ## 0.5.0
 
 ### Added

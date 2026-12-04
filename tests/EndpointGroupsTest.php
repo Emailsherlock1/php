@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Emailsherlock\Tests;
 
 use Emailsherlock\Client;
+use Emailsherlock\Exception\AuthenticationException;
 use Emailsherlock\Exception\EmailsherlockException;
 use Emailsherlock\Exception\ForbiddenException;
 use Emailsherlock\Exception\InsufficientCreditsException;
 use Emailsherlock\Exception\RateLimitException;
 use Emailsherlock\Exception\ServiceUnavailableException;
 use Emailsherlock\Exception\ValidationException;
+use Emailsherlock\Generated\Model\LookalikeCandidateResource;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
@@ -20,7 +22,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
 
-/** The deliverability, dmarc, tlsRpt, domains and impersonation resources. */
+/** The deliverability, dmarc, tlsRpt, domains, lookalike and impersonation resources. */
 final class EndpointGroupsTest extends TestCase
 {
     /** @var array<int, array<string, mixed>> */
@@ -248,6 +250,65 @@ final class EndpointGroupsTest extends TestCase
         self::assertTrue($result->getLadder()->getReadyForNextPolicy());
     }
 
+    // ---- lookalike -------------------------------------------------------
+
+    public function testLookalikeCandidates(): void
+    {
+        $client = $this->client($this->lookalikeBody());
+        $result = $client->lookalike->candidates('hostsherlock.com');
+
+        $this->assertRequest('GET', '/v1/lookalike/hostsherlock.com/candidates');
+        self::assertSame('active', $result->getStatus());
+        self::assertSame(412, $result->getWatchedCount());
+        self::assertCount(1, $result->getCandidates());
+        $candidate = $result->getCandidates()[0];
+        self::assertSame('hostsherlok.com', $candidate->getDomain());
+        self::assertSame('mail_capable', $candidate->getState());
+        self::assertSame(72, $candidate->getRiskScore());
+        self::assertSame('high', $candidate->getRiskBand());
+        self::assertSame(['MX active', 'new registration'], $candidate->getSignals());
+        self::assertFalse($candidate->getForwardsToBrand());
+    }
+
+    public function testLookalikeCandidateWithUnknownStateStaysReadable(): void
+    {
+        $body = $this->lookalikeBody();
+        $body['candidates'][0]['state'] = 'quarantined';
+        $result = $this->client($body)->lookalike->candidates('hostsherlock.com');
+
+        self::assertSame(
+            LookalikeCandidateResource::STATE_UNKNOWN_DEFAULT_OPEN_API,
+            $result->getCandidates()[0]->getState(),
+        );
+        self::assertSame('hostsherlok.com', $result->getCandidates()[0]->getDomain());
+    }
+
+    /** @return array<string, mixed> */
+    private function lookalikeBody(): array
+    {
+        return [
+            'domain' => 'hostsherlock.com',
+            'brand' => 'HostSherlock',
+            'status' => 'active',
+            'watched_count' => 412,
+            'evidence_unlocked' => false,
+            'evidence_note' => 'The finding page with the evidence for each lookalike needs Monitor Premium on this domain. The list itself is free.',
+            'dashboard_url' => 'https://hostsherlock.com/admin/my/lookalike?brandId=42',
+            'count' => 1,
+            'candidates' => [[
+                'domain' => 'hostsherlok.com',
+                'display_domain' => null,
+                'risk_score' => 72,
+                'risk_band' => 'high',
+                'state' => 'mail_capable',
+                'threat' => true,
+                'summary' => 'Has a live mail server (MX active).',
+                'signals' => ['MX active', 'new registration'],
+                'forwards_to_brand' => false,
+            ]],
+        ];
+    }
+
     // ---- impersonation ---------------------------------------------------
 
     public function testImpersonationAnalyzeSendsBodyAndCapturesCredits(): void
@@ -283,6 +344,10 @@ final class EndpointGroupsTest extends TestCase
             '404 latest verdict' => [404, fn (Client $c) => $c->deliverability->latest(1), ValidationException::class],
             '409 dmarc start' => [409, fn (Client $c) => $c->dmarc->start('acme.com'), EmailsherlockException::class],
             '422 set webhook' => [422, fn (Client $c) => $c->deliverability->setWebhook(1, 'http://x'), ValidationException::class],
+            '401 lookalike candidates' => [401, fn (Client $c) => $c->lookalike->candidates('acme.com'), AuthenticationException::class],
+            '403 lookalike candidates' => [403, fn (Client $c) => $c->lookalike->candidates('acme.com'), ForbiddenException::class],
+            '404 lookalike candidates' => [404, fn (Client $c) => $c->lookalike->candidates('acme.com'), ValidationException::class],
+            '500 lookalike candidates' => [500, fn (Client $c) => $c->lookalike->candidates('acme.com'), EmailsherlockException::class],
             '429 dmarc check' => [429, fn (Client $c) => $c->dmarc->check('acme.com'), RateLimitException::class],
             '503 tls-rpt' => [503, fn (Client $c) => $c->tlsRpt->reports('acme.com'), ServiceUnavailableException::class],
         ];
