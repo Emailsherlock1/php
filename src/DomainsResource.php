@@ -5,15 +5,22 @@ declare(strict_types=1);
 namespace Emailsherlock;
 
 use Emailsherlock\Generated\Api\DomainReportsApi;
+use Emailsherlock\Generated\Api\DomainsApi;
 use Emailsherlock\Generated\Model\ListDomainChanges200Response;
 use Emailsherlock\Generated\Model\NextStepsResource;
+use Emailsherlock\Generated\Model\ParkedDomainResource;
 
-/** Methods for domains your account watches, reached as $client->domains. */
+/**
+ * Domain methods, reached as $client->domains. changes() and nextSteps() read
+ * a domain your account watches and are free; parking() reads any domain and is
+ * charged like a standard verify.
+ */
 final class DomainsResource
 {
     public function __construct(
         private readonly Client $client,
         private readonly DomainReportsApi $api,
+        private readonly DomainsApi $domainsApi,
     ) {
     }
 
@@ -40,5 +47,16 @@ final class DomainsResource
     public function nextSteps(string $domain): NextStepsResource
     {
         return $this->client->call(fn () => $this->api->getDomainNextStepsWithHttpInfo($domain));
+    }
+
+    /**
+     * Whether any domain is parked, on which parking network, on what evidence,
+     * and whether its DNS records stop others sending mail in its name. Charged
+     * like a standard verify. A domain we have not crawled yet answers with
+     * status "pending", every other field null or empty, and is not charged.
+     */
+    public function parking(string $domain): ParkedDomainResource
+    {
+        return $this->client->call(fn () => $this->domainsApi->getDomainParkingWithHttpInfo($domain));
     }
 }

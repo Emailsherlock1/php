@@ -2,6 +2,7 @@ src/Generated/Api/AccountApi.php
 src/Generated/Api/DeliverabilityApi.php
 src/Generated/Api/DomainReportsApi.php
 src/Generated/Api/DomainSetupApi.php
+src/Generated/Api/DomainsApi.php
 src/Generated/Api/GuardApi.php
 src/Generated/Api/ImpersonationApi.php
 src/Generated/Api/LookalikeMonitoringApi.php
@@ -57,6 +58,9 @@ src/Generated/Model/NextStepsResourceLadderStepsInner.php
 src/Generated/Model/NextStepsResourcePolicy.php
 src/Generated/Model/NextStepsResourceUnalignedSourcesInner.php
 src/Generated/Model/NextStepsResourceUnalignedSourcesInnerDkimRecordsInner.php
+src/Generated/Model/ParkedDomainResource.php
+src/Generated/Model/ParkedDomainResourceForgeable.php
+src/Generated/Model/ParkedDomainResourceSignalsInner.php
 src/Generated/Model/SetCheckWebhookRequest.php
 src/Generated/Model/TlsRptReportResource.php
 src/Generated/Model/TlsRptReportResourcePoliciesInner.php
