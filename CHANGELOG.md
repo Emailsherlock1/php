@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.0
+
+### Added
+
+- `$client->domains->parking($domain)`: whether a domain is parked, on which parking network, on what evidence, and whether its DNS records stop others sending mail in its name (`GET /v1/domains/{domain}/parking`). Works for any domain and is charged like one standard verify; a `pending` answer is not charged. A 402 throws `InsufficientCreditsException`, a 403 `ForbiddenException`, a 422 `ValidationException`, a 429 `RateLimitException`.
+
+### Changed
+
+- The raw client is regenerated from the current spec: the new `DomainsApi` and its three models, and a reworded description of `DmarcSetupResourceWatchSlots`.
+- `DomainsResource` takes the generated `DomainsApi` as a third constructor argument. `new Client(...)` builds it for you; only code that constructs `DomainsResource` itself needs the change.
+
 ## 0.6.0
 
 ### Added

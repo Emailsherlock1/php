@@ -35,7 +35,7 @@ use \Emailsherlock\Generated\ObjectSerializer;
  * DmarcSetupResourceWatchSlots Class Doc Comment
  *
  * @category Class
- * @description How many domains your account watches, and how many your plan allows (null: no limit).
+ * @description How many domains count against the limit that applies to your account, and that limit (null: no limit).
  * @package  Emailsherlock\Generated
  * @author   OpenAPI Generator team
  * @link     https://openapi-generator.tech

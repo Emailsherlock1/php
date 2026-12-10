@@ -130,9 +130,10 @@ foreach ($page->getReports() as $report) { /* ... */ }
 
 ## Domains
 
-The change timeline of a domain you watch, and the next DMARC policy step.
-`nextSteps()` needs your account's report address in the domain's DMARC record.
-Free, no credits.
+The change timeline of a domain you watch, the next DMARC policy step, and
+whether any domain is parked. `nextSteps()` needs your account's report address
+in the domain's DMARC record. `changes()` and `nextSteps()` are free, no credits;
+`parking()` is charged, see below.
 
 ```php
 $changes = $es->domains->changes('acme.com', ['limit' => 20])->getChanges();
@@ -141,6 +142,30 @@ $next = $es->domains->nextSteps('acme.com');
 $next->getLadder()->getNextPolicy();         // 'quarantine' or 'reject'
 $next->getLadder()->getReadyForNextPolicy(); // true while reports arrive and no sender fails DMARC
 ```
+
+`parking()` tells whether a domain is parked, on which parking network, on what
+evidence, and whether its DNS records stop others sending mail in its name. It
+works for any domain, not only the ones you watch, and is charged like one
+standard verify: free within your monthly verify allowance (unlimited on a paid
+plan), then credits. While we have not crawled the domain yet, `getStatus()` is
+`'pending'`, every other field is null or empty, and the call is not charged; for
+a domain new to us the crawl is queued, so ask again in a few minutes.
+
+```php
+$parking = $es->domains->parking('example-parked.com');
+$parking->getStatus();  // 'known' or 'pending'
+$parking->getParked();  // true when our detection flagged the domain as parked
+$parking->getNetwork(); // the parking network, e.g. 'Bodis', or null
+foreach ($parking->getSignals() as $signal) {
+    echo $signal->getType(), ' ', $signal->getValue(), "\n"; // asn AS395082
+}
+$parking->getForgeable()?->getNullMx(); // null while pending or when the domain does not resolve
+```
+
+With no allowance and no credits left it throws `InsufficientCreditsException`
+(402), with a sandbox key `ForbiddenException`, for a path that holds no domain
+name `ValidationException` (422), and once your account queued its daily number
+of crawls for new domains `RateLimitException` (429, with `retryAfter`).
 
 ## Lookalike monitoring
 

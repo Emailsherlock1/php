@@ -13,6 +13,8 @@ use Emailsherlock\Exception\RateLimitException;
 use Emailsherlock\Exception\ServiceUnavailableException;
 use Emailsherlock\Exception\ValidationException;
 use Emailsherlock\Generated\Model\LookalikeCandidateResource;
+use Emailsherlock\Generated\Model\ParkedDomainResource;
+use Emailsherlock\Generated\Model\ParkedDomainResourceSignalsInner;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
@@ -22,7 +24,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
 
-/** The deliverability, dmarc, tlsRpt, domains, lookalike and impersonation resources. */
+/** The deliverability, dmarc, tlsRpt, domains (parking included), lookalike and impersonation resources. */
 final class EndpointGroupsTest extends TestCase
 {
     /** @var array<int, array<string, mixed>> */
@@ -250,6 +252,71 @@ final class EndpointGroupsTest extends TestCase
         self::assertTrue($result->getLadder()->getReadyForNextPolicy());
     }
 
+    public function testDomainsParking(): void
+    {
+        $client = $this->client(
+            [
+                'domain' => 'example-parked.com',
+                'status' => 'known',
+                'parked' => true,
+                'resolves' => true,
+                'network' => 'Bodis',
+                'signals' => [['type' => 'asn', 'value' => 'AS395082']],
+                'forgeable' => ['spf_only_fail_all' => false, 'null_mx' => null, 'dmarc_enforced' => false],
+                'checked_at' => '2026-12-07T21:39:49+00:00',
+            ],
+            headers: ['X-Probe-Credits-Remaining' => '12', 'X-Validations-Remaining' => '88'],
+        );
+        $result = $client->domains->parking('example-parked.com');
+
+        $this->assertRequest('GET', '/v1/domains/example-parked.com/parking');
+        self::assertSame(ParkedDomainResource::STATUS_KNOWN, $result->getStatus());
+        self::assertTrue($result->getParked());
+        self::assertTrue($result->getResolves());
+        self::assertSame('Bodis', $result->getNetwork());
+        self::assertCount(1, $result->getSignals());
+        self::assertSame(ParkedDomainResourceSignalsInner::TYPE_ASN, $result->getSignals()[0]->getType());
+        self::assertSame('AS395082', $result->getSignals()[0]->getValue());
+        self::assertFalse($result->getForgeable()->getSpfOnlyFailAll());
+        self::assertNull($result->getForgeable()->getNullMx());
+        self::assertSame(12.0, $client->probeCreditsRemaining);
+        self::assertSame(88, $client->validationsRemaining);
+    }
+
+    public function testDomainsParkingPending(): void
+    {
+        $result = $this->client([
+            'domain' => 'new-domain.com',
+            'status' => 'pending',
+            'parked' => null,
+            'resolves' => null,
+            'network' => null,
+            'signals' => [],
+            'forgeable' => null,
+            'checked_at' => null,
+        ])->domains->parking('new-domain.com');
+
+        self::assertSame(ParkedDomainResource::STATUS_PENDING, $result->getStatus());
+        self::assertNull($result->getParked());
+        self::assertNull($result->getForgeable());
+        self::assertSame([], $result->getSignals());
+    }
+
+    public function testDomainsParkingRateLimitCarriesRetryAfter(): void
+    {
+        $client = $this->client(
+            ['error' => ['code' => 'rate_limit_exceeded', 'message' => 'Try new ones again tomorrow.']],
+            429,
+            ['Retry-After' => '3600'],
+        );
+        try {
+            $client->domains->parking('example-parked.com');
+            self::fail('expected RateLimitException');
+        } catch (RateLimitException $e) {
+            self::assertSame(3600, $e->retryAfter);
+        }
+    }
+
     // ---- lookalike -------------------------------------------------------
 
     public function testLookalikeCandidates(): void
@@ -348,6 +415,10 @@ final class EndpointGroupsTest extends TestCase
             '403 lookalike candidates' => [403, fn (Client $c) => $c->lookalike->candidates('acme.com'), ForbiddenException::class],
             '404 lookalike candidates' => [404, fn (Client $c) => $c->lookalike->candidates('acme.com'), ValidationException::class],
             '500 lookalike candidates' => [500, fn (Client $c) => $c->lookalike->candidates('acme.com'), EmailsherlockException::class],
+            '402 domains parking' => [402, fn (Client $c) => $c->domains->parking('acme.com'), InsufficientCreditsException::class],
+            '403 domains parking' => [403, fn (Client $c) => $c->domains->parking('acme.com'), ForbiddenException::class],
+            '422 domains parking' => [422, fn (Client $c) => $c->domains->parking('acme.com'), ValidationException::class],
+            '429 domains parking' => [429, fn (Client $c) => $c->domains->parking('acme.com'), RateLimitException::class],
             '429 dmarc check' => [429, fn (Client $c) => $c->dmarc->check('acme.com'), RateLimitException::class],
             '503 tls-rpt' => [503, fn (Client $c) => $c->tlsRpt->reports('acme.com'), ServiceUnavailableException::class],
         ];
