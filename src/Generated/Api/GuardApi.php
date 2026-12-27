@@ -12,7 +12,7 @@
 /**
  * EmailSherlock API
  *
- * Verify one email address or a batch over HTTPS with an API key. Authenticate with the X-API-Key header. The API is available on the Pro plan and up. Two balances apply. Standard verify draws on your monthly validations (unlimited on a paid plan), reported in the X-Validations-Remaining header. Deep verify of the hard cases (catch-all and unknown addresses) draws probe credits, reported in the X-Probe-Credits-Remaining header. The earlier header names X-Verify-Free-Remaining and X-Credits-Remaining are still sent as aliases with the same values.  Sandbox: a key that starts with es_test_ runs in sandbox mode. It returns deterministic fixtured data on the same endpoints and response shape, never spends credits, and marks every response with X-Sandbox: true. The local part drives the verdict so you can test each branch: valid@, invalid@, catch-all@, disposable@, role@, unknown@ and pending@ pin a result (pending@ yields reason verification_pending, the deferred-batch outcome to retry later); ratelimit@ returns 429 and servererror@ returns 503 so you can exercise error handling. On the async jobs endpoint (POST /v1/verify/jobs), put async@ or slowjob@ in the batch and the sandbox reproduces the real submit-poll-complete lifecycle: the submit returns processing and the job completes after a few seconds, so you can build and test your polling loop before going live; without it, sandbox jobs complete immediately. Any other address maps to a stable result. On POST /v1/impersonation/analyze the sandbox runs the real scoring without our domain records, so domain age, blocklist and DNSBL reasons never appear. Live keys start with es_live_.  Provider accounts: a key of a provider account can work in one of your customer accounts. Send the X-Client-Id header with the numeric id of that customer account, and the call runs in it: usage is booked to that account, the way it is when you work in that account in the dashboard, and jobs and results are stored there. Poll a job with the same header you submitted it with. Without the header the call works in the provider account. The id is in the ID column of your customer list under Customers (/admin/my/clients), and next to the name on each customer's page, each with a copy button. An id your key cannot reach returns 404 client_not_found, the same answer as an id that does not exist. On a key of any other account the header returns 400 client_id_not_allowed. Full reference at https://www.hostsherlock.com/api/docs
+ * Verify one email address or a batch over HTTPS with an API key. Authenticate with the X-API-Key header. The API is open to every account with a confirmed email address, on the free plan too. Two balances apply. Standard verify draws on your monthly validations (unlimited on a paid plan), reported in the X-Validations-Remaining header. Deep verify of the hard cases (catch-all and unknown addresses) draws probe credits, reported in the X-Probe-Credits-Remaining header. The earlier header names X-Verify-Free-Remaining and X-Credits-Remaining are still sent as aliases with the same values.  Sandbox: a key that starts with es_test_ runs in sandbox mode. It returns deterministic fixtured data on the same endpoints and response shape, never spends credits, and marks every response with X-Sandbox: true. The local part drives the verdict so you can test each branch: valid@, invalid@, catch-all@, disposable@, role@, unknown@ and pending@ pin a result (pending@ yields reason verification_pending, the deferred-batch outcome to retry later); ratelimit@ returns 429 and servererror@ returns 503 so you can exercise error handling. On the async jobs endpoint (POST /v1/verify/jobs), put async@ or slowjob@ in the batch and the sandbox reproduces the real submit-poll-complete lifecycle: the submit returns processing and the job completes after a few seconds, so you can build and test your polling loop before going live; without it, sandbox jobs complete immediately. Any other address maps to a stable result. On POST /v1/impersonation/analyze the sandbox runs the real scoring without our domain records, so domain age, blocklist and DNSBL reasons never appear. Live keys start with es_live_.  Provider accounts: a key of a provider account can work in one of your customer accounts. Send the X-Client-Id header with the numeric id of that customer account, and the call runs in it: usage is booked to that account, the way it is when you work in that account in the dashboard, and jobs and results are stored there. Poll a job with the same header you submitted it with. Without the header the call works in the provider account. The two DMARC setup calls need the header, because a provider account watches no domains itself, and return 400 client_id_required without it. The id is in the ID column of your customer list under Customers (/admin/my/clients), and next to the name on each customer's page, each with a copy button. An id your key cannot reach returns 404 client_not_found, the same answer as an id that does not exist. On a key of any other account the header returns 400 client_id_not_allowed. Full reference at https://www.hostsherlock.com/api/docs
  *
  * The version of the OpenAPI document: 1.0.0
  * Generated by: https://openapi-generator.tech
@@ -128,31 +128,32 @@ class GuardApi
     /**
      * Operation recordGuardEvents
      *
-     * Record a batch of Email-Guard decision events (free).
+     * Record Email-Guard events
      *
      * @param  \Emailsherlock\Generated\Model\GuardEventsRequest $guard_events_request guard_events_request (required)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['recordGuardEvents'] to see the possible values for this operation
      *
      * @throws \Emailsherlock\Generated\ApiException on non-2xx response or if the response body is not in the expected format
      * @throws \InvalidArgumentException
-     * @return void
+     * @return \Emailsherlock\Generated\Model\RecordGuardEvents202Response|\Emailsherlock\Generated\Model\ApiError|\Emailsherlock\Generated\Model\ApiError|\Emailsherlock\Generated\Model\ApiError|\Emailsherlock\Generated\Model\ApiError|\Emailsherlock\Generated\Model\ApiError
      */
     public function recordGuardEvents($guard_events_request, string $contentType = self::contentTypes['recordGuardEvents'][0])
     {
-        $this->recordGuardEventsWithHttpInfo($guard_events_request, $contentType);
+        list($response) = $this->recordGuardEventsWithHttpInfo($guard_events_request, $contentType);
+        return $response;
     }
 
     /**
      * Operation recordGuardEventsWithHttpInfo
      *
-     * Record a batch of Email-Guard decision events (free).
+     * Record Email-Guard events
      *
      * @param  \Emailsherlock\Generated\Model\GuardEventsRequest $guard_events_request (required)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['recordGuardEvents'] to see the possible values for this operation
      *
      * @throws \Emailsherlock\Generated\ApiException on non-2xx response or if the response body is not in the expected format
      * @throws \InvalidArgumentException
-     * @return array of null, HTTP status code, HTTP response headers (array of strings)
+     * @return array of \Emailsherlock\Generated\Model\RecordGuardEvents202Response|\Emailsherlock\Generated\Model\ApiError|\Emailsherlock\Generated\Model\ApiError|\Emailsherlock\Generated\Model\ApiError|\Emailsherlock\Generated\Model\ApiError|\Emailsherlock\Generated\Model\ApiError, HTTP status code, HTTP response headers (array of strings)
      */
     public function recordGuardEventsWithHttpInfo($guard_events_request, string $contentType = self::contentTypes['recordGuardEvents'][0])
     {
@@ -181,9 +182,75 @@ class GuardApi
             $statusCode = $response->getStatusCode();
 
 
-            return [null, $statusCode, $response->getHeaders()];
+            switch($statusCode) {
+                case 202:
+                    return $this->handleResponseWithDataType(
+                        '\Emailsherlock\Generated\Model\RecordGuardEvents202Response',
+                        $request,
+                        $response,
+                    );
+                case 400:
+                    return $this->handleResponseWithDataType(
+                        '\Emailsherlock\Generated\Model\ApiError',
+                        $request,
+                        $response,
+                    );
+                case 401:
+                    return $this->handleResponseWithDataType(
+                        '\Emailsherlock\Generated\Model\ApiError',
+                        $request,
+                        $response,
+                    );
+                case 403:
+                    return $this->handleResponseWithDataType(
+                        '\Emailsherlock\Generated\Model\ApiError',
+                        $request,
+                        $response,
+                    );
+                case 422:
+                    return $this->handleResponseWithDataType(
+                        '\Emailsherlock\Generated\Model\ApiError',
+                        $request,
+                        $response,
+                    );
+                case 500:
+                    return $this->handleResponseWithDataType(
+                        '\Emailsherlock\Generated\Model\ApiError',
+                        $request,
+                        $response,
+                    );
+            }
+
+            
+
+            if ($statusCode < 200 || $statusCode > 299) {
+                throw new ApiException(
+                    sprintf(
+                        '[%d] Error connecting to the API (%s)',
+                        $statusCode,
+                        (string) $request->getUri()
+                    ),
+                    $statusCode,
+                    $response->getHeaders(),
+                    (string) $response->getBody()
+                );
+            }
+
+            return $this->handleResponseWithDataType(
+                '\Emailsherlock\Generated\Model\RecordGuardEvents202Response',
+                $request,
+                $response,
+            );
         } catch (ApiException $e) {
             switch ($e->getCode()) {
+                case 202:
+                    $data = ObjectSerializer::deserialize(
+                        $e->getResponseBody(),
+                        '\Emailsherlock\Generated\Model\RecordGuardEvents202Response',
+                        $e->getResponseHeaders()
+                    );
+                    $e->setResponseObject($data);
+                    throw $e;
                 case 400:
                     $data = ObjectSerializer::deserialize(
                         $e->getResponseBody(),
@@ -234,7 +301,7 @@ class GuardApi
     /**
      * Operation recordGuardEventsAsync
      *
-     * Record a batch of Email-Guard decision events (free).
+     * Record Email-Guard events
      *
      * @param  \Emailsherlock\Generated\Model\GuardEventsRequest $guard_events_request (required)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['recordGuardEvents'] to see the possible values for this operation
@@ -255,7 +322,7 @@ class GuardApi
     /**
      * Operation recordGuardEventsAsyncWithHttpInfo
      *
-     * Record a batch of Email-Guard decision events (free).
+     * Record Email-Guard events
      *
      * @param  \Emailsherlock\Generated\Model\GuardEventsRequest $guard_events_request (required)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['recordGuardEvents'] to see the possible values for this operation
@@ -265,14 +332,27 @@ class GuardApi
      */
     public function recordGuardEventsAsyncWithHttpInfo($guard_events_request, string $contentType = self::contentTypes['recordGuardEvents'][0])
     {
-        $returnType = '';
+        $returnType = '\Emailsherlock\Generated\Model\RecordGuardEvents202Response';
         $request = $this->recordGuardEventsRequest($guard_events_request, $contentType);
 
         return $this->client
             ->sendAsync($request, $this->createHttpClientOption())
             ->then(
                 function ($response) use ($returnType) {
-                    return [null, $response->getStatusCode(), $response->getHeaders()];
+                    if ($returnType === '\SplFileObject') {
+                        $content = $response->getBody(); //stream goes to serializer
+                    } else {
+                        $content = (string) $response->getBody();
+                        if ($returnType !== 'string') {
+                            $content = json_decode($content);
+                        }
+                    }
+
+                    return [
+                        ObjectSerializer::deserialize($content, $returnType, []),
+                        $response->getStatusCode(),
+                        $response->getHeaders()
+                    ];
                 },
                 function ($exception) {
                     $response = $exception->getResponse();

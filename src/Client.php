@@ -32,8 +32,8 @@ use GuzzleHttp\Client as GuzzleClient;
  */
 final class Client
 {
-    public const VERSION = '0.7.0';
-    private const DEFAULT_BASE_URL = 'https://api.emailsherlock.com';
+    public const VERSION = '0.8.0';
+    private const DEFAULT_BASE_URL = 'https://api.hostsherlock.com';
 
     public readonly VerifyResource $verify;
     public readonly GuardResource $guard;
