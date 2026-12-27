@@ -61,6 +61,7 @@ src/Generated/Model/NextStepsResourceUnalignedSourcesInnerDkimRecordsInner.php
 src/Generated/Model/ParkedDomainResource.php
 src/Generated/Model/ParkedDomainResourceForgeable.php
 src/Generated/Model/ParkedDomainResourceSignalsInner.php
+src/Generated/Model/RecordGuardEvents202Response.php
 src/Generated/Model/SetCheckWebhookRequest.php
 src/Generated/Model/TlsRptReportResource.php
 src/Generated/Model/TlsRptReportResourcePoliciesInner.php

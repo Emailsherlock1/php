@@ -12,7 +12,7 @@
 /**
  * EmailSherlock API
  *
- * Verify one email address or a batch over HTTPS with an API key. Authenticate with the X-API-Key header. The API is available on the Pro plan and up. Two balances apply. Standard verify draws on your monthly validations (unlimited on a paid plan), reported in the X-Validations-Remaining header. Deep verify of the hard cases (catch-all and unknown addresses) draws probe credits, reported in the X-Probe-Credits-Remaining header. The earlier header names X-Verify-Free-Remaining and X-Credits-Remaining are still sent as aliases with the same values.  Sandbox: a key that starts with es_test_ runs in sandbox mode. It returns deterministic fixtured data on the same endpoints and response shape, never spends credits, and marks every response with X-Sandbox: true. The local part drives the verdict so you can test each branch: valid@, invalid@, catch-all@, disposable@, role@, unknown@ and pending@ pin a result (pending@ yields reason verification_pending, the deferred-batch outcome to retry later); ratelimit@ returns 429 and servererror@ returns 503 so you can exercise error handling. On the async jobs endpoint (POST /v1/verify/jobs), put async@ or slowjob@ in the batch and the sandbox reproduces the real submit-poll-complete lifecycle: the submit returns processing and the job completes after a few seconds, so you can build and test your polling loop before going live; without it, sandbox jobs complete immediately. Any other address maps to a stable result. On POST /v1/impersonation/analyze the sandbox runs the real scoring without our domain records, so domain age, blocklist and DNSBL reasons never appear. Live keys start with es_live_.  Provider accounts: a key of a provider account can work in one of your customer accounts. Send the X-Client-Id header with the numeric id of that customer account, and the call runs in it: usage is booked to that account, the way it is when you work in that account in the dashboard, and jobs and results are stored there. Poll a job with the same header you submitted it with. Without the header the call works in the provider account. The id is in the ID column of your customer list under Customers (/admin/my/clients), and next to the name on each customer's page, each with a copy button. An id your key cannot reach returns 404 client_not_found, the same answer as an id that does not exist. On a key of any other account the header returns 400 client_id_not_allowed. Full reference at https://www.hostsherlock.com/api/docs
+ * Verify one email address or a batch over HTTPS with an API key. Authenticate with the X-API-Key header. The API is open to every account with a confirmed email address, on the free plan too. Two balances apply. Standard verify draws on your monthly validations (unlimited on a paid plan), reported in the X-Validations-Remaining header. Deep verify of the hard cases (catch-all and unknown addresses) draws probe credits, reported in the X-Probe-Credits-Remaining header. The earlier header names X-Verify-Free-Remaining and X-Credits-Remaining are still sent as aliases with the same values.  Sandbox: a key that starts with es_test_ runs in sandbox mode. It returns deterministic fixtured data on the same endpoints and response shape, never spends credits, and marks every response with X-Sandbox: true. The local part drives the verdict so you can test each branch: valid@, invalid@, catch-all@, disposable@, role@, unknown@ and pending@ pin a result (pending@ yields reason verification_pending, the deferred-batch outcome to retry later); ratelimit@ returns 429 and servererror@ returns 503 so you can exercise error handling. On the async jobs endpoint (POST /v1/verify/jobs), put async@ or slowjob@ in the batch and the sandbox reproduces the real submit-poll-complete lifecycle: the submit returns processing and the job completes after a few seconds, so you can build and test your polling loop before going live; without it, sandbox jobs complete immediately. Any other address maps to a stable result. On POST /v1/impersonation/analyze the sandbox runs the real scoring without our domain records, so domain age, blocklist and DNSBL reasons never appear. Live keys start with es_live_.  Provider accounts: a key of a provider account can work in one of your customer accounts. Send the X-Client-Id header with the numeric id of that customer account, and the call runs in it: usage is booked to that account, the way it is when you work in that account in the dashboard, and jobs and results are stored there. Poll a job with the same header you submitted it with. Without the header the call works in the provider account. The two DMARC setup calls need the header, because a provider account watches no domains itself, and return 400 client_id_required without it. The id is in the ID column of your customer list under Customers (/admin/my/clients), and next to the name on each customer's page, each with a copy button. An id your key cannot reach returns 404 client_not_found, the same answer as an id that does not exist. On a key of any other account the header returns 400 client_id_not_allowed. Full reference at https://www.hostsherlock.com/api/docs
  *
  * The version of the OpenAPI document: 1.0.0
  * Generated by: https://openapi-generator.tech
@@ -143,7 +143,7 @@ class DomainReportsApi
     /**
      * Operation getDmarcSummary
      *
-     * Totals of a domain&#39;s DMARC reports over 7 or 30 days. Free: consumes no credits.
+     * Read a DMARC summary
      *
      * @param  string $domain domain (required)
      * @param  int|null $range Days to cover. (optional, default to 30)
@@ -162,7 +162,7 @@ class DomainReportsApi
     /**
      * Operation getDmarcSummaryWithHttpInfo
      *
-     * Totals of a domain&#39;s DMARC reports over 7 or 30 days. Free: consumes no credits.
+     * Read a DMARC summary
      *
      * @param  string $domain (required)
      * @param  int|null $range Days to cover. (optional, default to 30)
@@ -318,7 +318,7 @@ class DomainReportsApi
     /**
      * Operation getDmarcSummaryAsync
      *
-     * Totals of a domain&#39;s DMARC reports over 7 or 30 days. Free: consumes no credits.
+     * Read a DMARC summary
      *
      * @param  string $domain (required)
      * @param  int|null $range Days to cover. (optional, default to 30)
@@ -340,7 +340,7 @@ class DomainReportsApi
     /**
      * Operation getDmarcSummaryAsyncWithHttpInfo
      *
-     * Totals of a domain&#39;s DMARC reports over 7 or 30 days. Free: consumes no credits.
+     * Read a DMARC summary
      *
      * @param  string $domain (required)
      * @param  int|null $range Days to cover. (optional, default to 30)
@@ -504,7 +504,7 @@ class DomainReportsApi
     /**
      * Operation getDomainNextSteps
      *
-     * What to change next on a domain you own: the dashboard&#39;s steps from monitoring to p&#x3D;reject, the sources that still fail DMARC with the repair for each, and the Fix Guide&#39;s open findings. Free: consumes no credits.
+     * Read a domain&#39;s next steps
      *
      * @param  string $domain domain (required)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getDomainNextSteps'] to see the possible values for this operation
@@ -522,7 +522,7 @@ class DomainReportsApi
     /**
      * Operation getDomainNextStepsWithHttpInfo
      *
-     * What to change next on a domain you own: the dashboard&#39;s steps from monitoring to p&#x3D;reject, the sources that still fail DMARC with the repair for each, and the Fix Guide&#39;s open findings. Free: consumes no credits.
+     * Read a domain&#39;s next steps
      *
      * @param  string $domain (required)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getDomainNextSteps'] to see the possible values for this operation
@@ -663,7 +663,7 @@ class DomainReportsApi
     /**
      * Operation getDomainNextStepsAsync
      *
-     * What to change next on a domain you own: the dashboard&#39;s steps from monitoring to p&#x3D;reject, the sources that still fail DMARC with the repair for each, and the Fix Guide&#39;s open findings. Free: consumes no credits.
+     * Read a domain&#39;s next steps
      *
      * @param  string $domain (required)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getDomainNextSteps'] to see the possible values for this operation
@@ -684,7 +684,7 @@ class DomainReportsApi
     /**
      * Operation getDomainNextStepsAsyncWithHttpInfo
      *
-     * What to change next on a domain you own: the dashboard&#39;s steps from monitoring to p&#x3D;reject, the sources that still fail DMARC with the repair for each, and the Fix Guide&#39;s open findings. Free: consumes no credits.
+     * Read a domain&#39;s next steps
      *
      * @param  string $domain (required)
      * @param  string $contentType The value for the Content-Type header. Check self::contentTypes['getDomainNextSteps'] to see the possible values for this operation
@@ -836,7 +836,7 @@ class DomainReportsApi
     /**
      * Operation listDmarcReports
      *
-     * A domain&#39;s DMARC aggregate reports, newest first. Without Monitor Premium the list reaches back 30 days. Free: consumes no credits.
+     * List DMARC reports
      *
      * @param  string $domain domain (required)
      * @param  \DateTime|null $from First day a report began on, as YYYY-MM-DD in UTC. (optional)
@@ -859,7 +859,7 @@ class DomainReportsApi
     /**
      * Operation listDmarcReportsWithHttpInfo
      *
-     * A domain&#39;s DMARC aggregate reports, newest first. Without Monitor Premium the list reaches back 30 days. Free: consumes no credits.
+     * List DMARC reports
      *
      * @param  string $domain (required)
      * @param  \DateTime|null $from First day a report began on, as YYYY-MM-DD in UTC. (optional)
@@ -1019,7 +1019,7 @@ class DomainReportsApi
     /**
      * Operation listDmarcReportsAsync
      *
-     * A domain&#39;s DMARC aggregate reports, newest first. Without Monitor Premium the list reaches back 30 days. Free: consumes no credits.
+     * List DMARC reports
      *
      * @param  string $domain (required)
      * @param  \DateTime|null $from First day a report began on, as YYYY-MM-DD in UTC. (optional)
@@ -1045,7 +1045,7 @@ class DomainReportsApi
     /**
      * Operation listDmarcReportsAsyncWithHttpInfo
      *
-     * A domain&#39;s DMARC aggregate reports, newest first. Without Monitor Premium the list reaches back 30 days. Free: consumes no credits.
+     * List DMARC reports
      *
      * @param  string $domain (required)
      * @param  \DateTime|null $from First day a report began on, as YYYY-MM-DD in UTC. (optional)
@@ -1269,7 +1269,7 @@ class DomainReportsApi
     /**
      * Operation listDmarcSources
      *
-     * The rows of the dashboard&#39;s senders table, in its order: each row ranks by the volume of its largest address. SPF and DKIM detail needs Monitor Premium. Free: consumes no credits.
+     * List DMARC sources
      *
      * @param  string $domain domain (required)
      * @param  int|null $range Days to cover. (optional, default to 30)
@@ -1292,7 +1292,7 @@ class DomainReportsApi
     /**
      * Operation listDmarcSourcesWithHttpInfo
      *
-     * The rows of the dashboard&#39;s senders table, in its order: each row ranks by the volume of its largest address. SPF and DKIM detail needs Monitor Premium. Free: consumes no credits.
+     * List DMARC sources
      *
      * @param  string $domain (required)
      * @param  int|null $range Days to cover. (optional, default to 30)
@@ -1452,7 +1452,7 @@ class DomainReportsApi
     /**
      * Operation listDmarcSourcesAsync
      *
-     * The rows of the dashboard&#39;s senders table, in its order: each row ranks by the volume of its largest address. SPF and DKIM detail needs Monitor Premium. Free: consumes no credits.
+     * List DMARC sources
      *
      * @param  string $domain (required)
      * @param  int|null $range Days to cover. (optional, default to 30)
@@ -1478,7 +1478,7 @@ class DomainReportsApi
     /**
      * Operation listDmarcSourcesAsyncWithHttpInfo
      *
-     * The rows of the dashboard&#39;s senders table, in its order: each row ranks by the volume of its largest address. SPF and DKIM detail needs Monitor Premium. Free: consumes no credits.
+     * List DMARC sources
      *
      * @param  string $domain (required)
      * @param  int|null $range Days to cover. (optional, default to 30)
@@ -1702,7 +1702,7 @@ class DomainReportsApi
     /**
      * Operation listDomainChanges
      *
-     * The timeline of a domain you watch: DNS, record and mail changes, newest first. Without Monitor Premium it reaches back 30 days. Free: consumes no credits.
+     * List domain changes
      *
      * @param  string $domain domain (required)
      * @param  int|null $limit limit (optional, default to 50)
@@ -1722,7 +1722,7 @@ class DomainReportsApi
     /**
      * Operation listDomainChangesWithHttpInfo
      *
-     * The timeline of a domain you watch: DNS, record and mail changes, newest first. Without Monitor Premium it reaches back 30 days. Free: consumes no credits.
+     * List domain changes
      *
      * @param  string $domain (required)
      * @param  int|null $limit (optional, default to 50)
@@ -1851,7 +1851,7 @@ class DomainReportsApi
     /**
      * Operation listDomainChangesAsync
      *
-     * The timeline of a domain you watch: DNS, record and mail changes, newest first. Without Monitor Premium it reaches back 30 days. Free: consumes no credits.
+     * List domain changes
      *
      * @param  string $domain (required)
      * @param  int|null $limit (optional, default to 50)
@@ -1874,7 +1874,7 @@ class DomainReportsApi
     /**
      * Operation listDomainChangesAsyncWithHttpInfo
      *
-     * The timeline of a domain you watch: DNS, record and mail changes, newest first. Without Monitor Premium it reaches back 30 days. Free: consumes no credits.
+     * List domain changes
      *
      * @param  string $domain (required)
      * @param  int|null $limit (optional, default to 50)
@@ -2062,7 +2062,7 @@ class DomainReportsApi
     /**
      * Operation listTlsRptReports
      *
-     * The TLS-RPT reports your account received for a domain, newest first. Free: consumes no credits.
+     * List TLS-RPT reports
      *
      * @param  string $domain domain (required)
      * @param  int|null $range Days to cover. (optional, default to 30)
@@ -2083,7 +2083,7 @@ class DomainReportsApi
     /**
      * Operation listTlsRptReportsWithHttpInfo
      *
-     * The TLS-RPT reports your account received for a domain, newest first. Free: consumes no credits.
+     * List TLS-RPT reports
      *
      * @param  string $domain (required)
      * @param  int|null $range Days to cover. (optional, default to 30)
@@ -2255,7 +2255,7 @@ class DomainReportsApi
     /**
      * Operation listTlsRptReportsAsync
      *
-     * The TLS-RPT reports your account received for a domain, newest first. Free: consumes no credits.
+     * List TLS-RPT reports
      *
      * @param  string $domain (required)
      * @param  int|null $range Days to cover. (optional, default to 30)
@@ -2279,7 +2279,7 @@ class DomainReportsApi
     /**
      * Operation listTlsRptReportsAsyncWithHttpInfo
      *
-     * The TLS-RPT reports your account received for a domain, newest first. Free: consumes no credits.
+     * List TLS-RPT reports
      *
      * @param  string $domain (required)
      * @param  int|null $range Days to cover. (optional, default to 30)

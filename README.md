@@ -293,12 +293,16 @@ be greater than 0, otherwise the constructor throws `config_error`. Errors:
 ```php
 new Client(
     apiKey: getenv('ES_KEY'),
-    baseUrl: 'https://api.emailsherlock.com', // default
+    baseUrl: 'https://api.hostsherlock.com', // default
     httpClient: null,                          // inject a configured GuzzleHttp\Client
     timeout: 30.0,                             // default
     clientId: null,                            // provider keys: work inside this tenant
 );
 ```
+
+## API host
+
+The client calls `https://api.hostsherlock.com` since version 0.8.0. Earlier versions call `https://api.emailsherlock.com`, the API's previous host name. It keeps working until a date we announce separately, so update the SDK before then.
 
 ## License
 

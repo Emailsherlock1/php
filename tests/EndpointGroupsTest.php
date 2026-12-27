@@ -145,6 +145,31 @@ final class EndpointGroupsTest extends TestCase
         self::assertSame(45, $result->getAddressId());
     }
 
+    // ---- guard -----------------------------------------------------------
+
+    /** The API answers 202 with the accepted and rejected counts; an empty body has to pass as well. */
+    #[DataProvider('guardAnswers')]
+    public function testGuardRecordEventsCallsTheDefaultHost(string $body): void
+    {
+        $this->history = [];
+        $stack = HandlerStack::create(new MockHandler([
+            new Response(202, ['Content-Type' => 'application/json'], $body),
+        ]));
+        $stack->push(Middleware::history($this->history));
+        $client = new Client('test-key', httpClient: new GuzzleClient(['handler' => $stack]));
+
+        $client->guard->recordEvents([['verdict' => 'disposable']]);
+
+        $this->assertRequest('POST', '/v1/guard/events');
+        self::assertSame('api.hostsherlock.com', $this->request()->getUri()->getHost());
+    }
+
+    /** @return array<string, array{string}> */
+    public static function guardAnswers(): array
+    {
+        return ['empty body' => [''], 'counts' => ['{"accepted":1,"rejected":0}']];
+    }
+
     // ---- dmarc -----------------------------------------------------------
 
     public function testDmarcStartEncodesDomain(): void

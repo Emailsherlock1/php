@@ -13,7 +13,7 @@
 /**
  * EmailSherlock API
  *
- * Verify one email address or a batch over HTTPS with an API key. Authenticate with the X-API-Key header. The API is available on the Pro plan and up. Two balances apply. Standard verify draws on your monthly validations (unlimited on a paid plan), reported in the X-Validations-Remaining header. Deep verify of the hard cases (catch-all and unknown addresses) draws probe credits, reported in the X-Probe-Credits-Remaining header. The earlier header names X-Verify-Free-Remaining and X-Credits-Remaining are still sent as aliases with the same values.  Sandbox: a key that starts with es_test_ runs in sandbox mode. It returns deterministic fixtured data on the same endpoints and response shape, never spends credits, and marks every response with X-Sandbox: true. The local part drives the verdict so you can test each branch: valid@, invalid@, catch-all@, disposable@, role@, unknown@ and pending@ pin a result (pending@ yields reason verification_pending, the deferred-batch outcome to retry later); ratelimit@ returns 429 and servererror@ returns 503 so you can exercise error handling. On the async jobs endpoint (POST /v1/verify/jobs), put async@ or slowjob@ in the batch and the sandbox reproduces the real submit-poll-complete lifecycle: the submit returns processing and the job completes after a few seconds, so you can build and test your polling loop before going live; without it, sandbox jobs complete immediately. Any other address maps to a stable result. On POST /v1/impersonation/analyze the sandbox runs the real scoring without our domain records, so domain age, blocklist and DNSBL reasons never appear. Live keys start with es_live_.  Provider accounts: a key of a provider account can work in one of your customer accounts. Send the X-Client-Id header with the numeric id of that customer account, and the call runs in it: usage is booked to that account, the way it is when you work in that account in the dashboard, and jobs and results are stored there. Poll a job with the same header you submitted it with. Without the header the call works in the provider account. The id is in the ID column of your customer list under Customers (/admin/my/clients), and next to the name on each customer's page, each with a copy button. An id your key cannot reach returns 404 client_not_found, the same answer as an id that does not exist. On a key of any other account the header returns 400 client_id_not_allowed. Full reference at https://www.hostsherlock.com/api/docs
+ * Verify one email address or a batch over HTTPS with an API key. Authenticate with the X-API-Key header. The API is open to every account with a confirmed email address, on the free plan too. Two balances apply. Standard verify draws on your monthly validations (unlimited on a paid plan), reported in the X-Validations-Remaining header. Deep verify of the hard cases (catch-all and unknown addresses) draws probe credits, reported in the X-Probe-Credits-Remaining header. The earlier header names X-Verify-Free-Remaining and X-Credits-Remaining are still sent as aliases with the same values.  Sandbox: a key that starts with es_test_ runs in sandbox mode. It returns deterministic fixtured data on the same endpoints and response shape, never spends credits, and marks every response with X-Sandbox: true. The local part drives the verdict so you can test each branch: valid@, invalid@, catch-all@, disposable@, role@, unknown@ and pending@ pin a result (pending@ yields reason verification_pending, the deferred-batch outcome to retry later); ratelimit@ returns 429 and servererror@ returns 503 so you can exercise error handling. On the async jobs endpoint (POST /v1/verify/jobs), put async@ or slowjob@ in the batch and the sandbox reproduces the real submit-poll-complete lifecycle: the submit returns processing and the job completes after a few seconds, so you can build and test your polling loop before going live; without it, sandbox jobs complete immediately. Any other address maps to a stable result. On POST /v1/impersonation/analyze the sandbox runs the real scoring without our domain records, so domain age, blocklist and DNSBL reasons never appear. Live keys start with es_live_.  Provider accounts: a key of a provider account can work in one of your customer accounts. Send the X-Client-Id header with the numeric id of that customer account, and the call runs in it: usage is booked to that account, the way it is when you work in that account in the dashboard, and jobs and results are stored there. Poll a job with the same header you submitted it with. Without the header the call works in the provider account. The two DMARC setup calls need the header, because a provider account watches no domains itself, and return 400 client_id_required without it. The id is in the ID column of your customer list under Customers (/admin/my/clients), and next to the name on each customer's page, each with a copy button. An id your key cannot reach returns 404 client_not_found, the same answer as an id that does not exist. On a key of any other account the header returns 400 client_id_not_allowed. Full reference at https://www.hostsherlock.com/api/docs
  *
  * The version of the OpenAPI document: 1.0.0
  * Generated by: https://openapi-generator.tech
@@ -61,6 +61,9 @@ class ListLookalikeCandidates200Response implements ModelInterface, ArrayAccess,
         'brand' => 'string',
         'status' => 'string',
         'watched_count' => 'int',
+        'registered_count' => 'int',
+        'mail_capable_count' => 'int',
+        'highest_risk_domain' => 'string',
         'evidence_unlocked' => 'bool',
         'evidence_note' => 'string',
         'dashboard_url' => 'string',
@@ -80,6 +83,9 @@ class ListLookalikeCandidates200Response implements ModelInterface, ArrayAccess,
         'brand' => null,
         'status' => null,
         'watched_count' => null,
+        'registered_count' => null,
+        'mail_capable_count' => null,
+        'highest_risk_domain' => null,
         'evidence_unlocked' => null,
         'evidence_note' => null,
         'dashboard_url' => null,
@@ -97,6 +103,9 @@ class ListLookalikeCandidates200Response implements ModelInterface, ArrayAccess,
         'brand' => false,
         'status' => false,
         'watched_count' => false,
+        'registered_count' => false,
+        'mail_capable_count' => false,
+        'highest_risk_domain' => true,
         'evidence_unlocked' => false,
         'evidence_note' => true,
         'dashboard_url' => false,
@@ -194,6 +203,9 @@ class ListLookalikeCandidates200Response implements ModelInterface, ArrayAccess,
         'brand' => 'brand',
         'status' => 'status',
         'watched_count' => 'watched_count',
+        'registered_count' => 'registered_count',
+        'mail_capable_count' => 'mail_capable_count',
+        'highest_risk_domain' => 'highest_risk_domain',
         'evidence_unlocked' => 'evidence_unlocked',
         'evidence_note' => 'evidence_note',
         'dashboard_url' => 'dashboard_url',
@@ -211,6 +223,9 @@ class ListLookalikeCandidates200Response implements ModelInterface, ArrayAccess,
         'brand' => 'setBrand',
         'status' => 'setStatus',
         'watched_count' => 'setWatchedCount',
+        'registered_count' => 'setRegisteredCount',
+        'mail_capable_count' => 'setMailCapableCount',
+        'highest_risk_domain' => 'setHighestRiskDomain',
         'evidence_unlocked' => 'setEvidenceUnlocked',
         'evidence_note' => 'setEvidenceNote',
         'dashboard_url' => 'setDashboardUrl',
@@ -228,6 +243,9 @@ class ListLookalikeCandidates200Response implements ModelInterface, ArrayAccess,
         'brand' => 'getBrand',
         'status' => 'getStatus',
         'watched_count' => 'getWatchedCount',
+        'registered_count' => 'getRegisteredCount',
+        'mail_capable_count' => 'getMailCapableCount',
+        'highest_risk_domain' => 'getHighestRiskDomain',
         'evidence_unlocked' => 'getEvidenceUnlocked',
         'evidence_note' => 'getEvidenceNote',
         'dashboard_url' => 'getDashboardUrl',
@@ -315,6 +333,9 @@ class ListLookalikeCandidates200Response implements ModelInterface, ArrayAccess,
         $this->setIfExists('brand', $data ?? [], null);
         $this->setIfExists('status', $data ?? [], null);
         $this->setIfExists('watched_count', $data ?? [], null);
+        $this->setIfExists('registered_count', $data ?? [], null);
+        $this->setIfExists('mail_capable_count', $data ?? [], null);
+        $this->setIfExists('highest_risk_domain', $data ?? [], null);
         $this->setIfExists('evidence_unlocked', $data ?? [], null);
         $this->setIfExists('evidence_note', $data ?? [], null);
         $this->setIfExists('dashboard_url', $data ?? [], null);
@@ -440,7 +461,7 @@ class ListLookalikeCandidates200Response implements ModelInterface, ArrayAccess,
     /**
      * Sets status
      *
-     * @param string|null $status scanning while the first check of the domain's lookalikes is still running, all_clear once it has finished without a registered lookalike, active when the list holds one.
+     * @param string|null $status scanning while the first check of the domain's lookalikes is still running, all_clear once it has finished without a registered lookalike, active when there is one.
      *
      * @return self
      */
@@ -486,6 +507,94 @@ class ListLookalikeCandidates200Response implements ModelInterface, ArrayAccess,
     }
 
     /**
+     * Gets registered_count
+     *
+     * @return int|null
+     */
+    public function getRegisteredCount()
+    {
+        return $this->container['registered_count'];
+    }
+
+    /**
+     * Sets registered_count
+     *
+     * @param int|null $registered_count How many of them are registered.
+     *
+     * @return self
+     */
+    public function setRegisteredCount($registered_count)
+    {
+        if (is_null($registered_count)) {
+            throw new \InvalidArgumentException('non-nullable registered_count cannot be null');
+        }
+        $this->container['registered_count'] = $registered_count;
+
+        return $this;
+    }
+
+    /**
+     * Gets mail_capable_count
+     *
+     * @return int|null
+     */
+    public function getMailCapableCount()
+    {
+        return $this->container['mail_capable_count'];
+    }
+
+    /**
+     * Sets mail_capable_count
+     *
+     * @param int|null $mail_capable_count How many of the registered ones have a live mail server, are on a blocklist or were named in a scam or DMARC report.
+     *
+     * @return self
+     */
+    public function setMailCapableCount($mail_capable_count)
+    {
+        if (is_null($mail_capable_count)) {
+            throw new \InvalidArgumentException('non-nullable mail_capable_count cannot be null');
+        }
+        $this->container['mail_capable_count'] = $mail_capable_count;
+
+        return $this;
+    }
+
+    /**
+     * Gets highest_risk_domain
+     *
+     * @return string|null
+     */
+    public function getHighestRiskDomain()
+    {
+        return $this->container['highest_risk_domain'];
+    }
+
+    /**
+     * Sets highest_risk_domain
+     *
+     * @param string|null $highest_risk_domain The registered lookalike with the highest risk score, in its ASCII form. Null when none has a score yet, or when all of them forward to one of your own domains.
+     *
+     * @return self
+     */
+    public function setHighestRiskDomain($highest_risk_domain)
+    {
+        if (is_null($highest_risk_domain)) {
+            array_push($this->openAPINullablesSetToNull, 'highest_risk_domain');
+        } else {
+            $nullablesSetToNull = $this->getOpenAPINullablesSetToNull();
+            $index = array_search('highest_risk_domain', $nullablesSetToNull);
+            if ($index !== FALSE) {
+                unset($nullablesSetToNull[$index]);
+                $this->setOpenAPINullablesSetToNull($nullablesSetToNull);
+            }
+        }
+        $this->container['highest_risk_domain'] = $highest_risk_domain;
+
+        return $this;
+    }
+
+    /**
      * Gets evidence_unlocked
      *
      * @return bool|null
@@ -498,7 +607,7 @@ class ListLookalikeCandidates200Response implements ModelInterface, ArrayAccess,
     /**
      * Sets evidence_unlocked
      *
-     * @param bool|null $evidence_unlocked True when the domain has Monitor Premium, which opens the finding page with the evidence for each lookalike on the dashboard.
+     * @param bool|null $evidence_unlocked True when the domain has Monitor Premium: candidates then lists every lookalike, and the dashboard opens the evidence for each.
      *
      * @return self
      */
@@ -525,7 +634,7 @@ class ListLookalikeCandidates200Response implements ModelInterface, ArrayAccess,
     /**
      * Sets evidence_note
      *
-     * @param string|null $evidence_note Why the evidence is locked. Null when evidence_unlocked is true.
+     * @param string|null $evidence_note What this answer leaves out without Monitor Premium. Null when evidence_unlocked is true.
      *
      * @return self
      */
@@ -586,7 +695,7 @@ class ListLookalikeCandidates200Response implements ModelInterface, ArrayAccess,
     /**
      * Sets count
      *
-     * @param int|null $count How many candidates the list holds.
+     * @param int|null $count How many candidates the list holds, 0 without Monitor Premium.
      *
      * @return self
      */
@@ -613,7 +722,7 @@ class ListLookalikeCandidates200Response implements ModelInterface, ArrayAccess,
     /**
      * Sets candidates
      *
-     * @param \Emailsherlock\Generated\Model\LookalikeCandidateResource[]|null $candidates candidates
+     * @param \Emailsherlock\Generated\Model\LookalikeCandidateResource[]|null $candidates Every lookalike of the domain with Monitor Premium, empty without it.
      *
      * @return self
      */
